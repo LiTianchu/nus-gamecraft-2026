@@ -30,7 +30,7 @@ var game_running: bool = true;
 const lstn = switch (builtin.os.tag) {
     .windows => @import("platform/windows_listener.zig"),
     .linux => @import("platform/linux_listener.zig"),
-    else => @compileError("Unsupported OS, only Windows and Linux (X11) are supported."),
+    else => @panic("Unsupported OS, only Windows and Linux (X11) are supported."),
 };
 
 fn getWorkArea() ?rl.Rectangle {

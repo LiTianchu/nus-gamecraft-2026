@@ -1,7 +1,7 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const player = @import("player.zig");
 
-const os_base_folder_name: [:0]const u8 = "LOCALAPPDATA";
 const data_folder_name: [:0]const u8 = "Tiny Wasteland Chronicler";
 pub const autosave_interval: f32 = 30;
 
@@ -34,10 +34,11 @@ pub const Store = struct {
     dir: std.Io.Dir,
 
     pub fn init(gpa: std.mem.Allocator, io: std.Io, environ: *const std.process.Environ.Map) !Store {
-        const base = environ.get(os_base_folder_name) orelse ".";
+        const base = try Store.getBaseFolder(gpa, environ);
         const path = try std.fs.path.join(gpa, &.{ base, data_folder_name, "saves" });
         std.debug.print("Save path: {s}\n", .{path});
 
+        defer gpa.free(base);
         defer gpa.free(path);
 
         return .{ .gpa = gpa, .io = io, .dir = try std.Io.Dir.cwd().createDirPathOpen(io, path, .{}) };
@@ -87,6 +88,30 @@ pub const Store = struct {
         } else |_| {}
 
         try self.dir.rename("autosave.tmp", self.dir, "autosave.json", self.io);
+    }
+
+    fn getBaseFolder(gpa: std.mem.Allocator, environ: anytype) ![]u8 {
+        switch (builtin.os.tag) {
+            .windows => {
+                const base = environ.get("LOCALAPPDATA") orelse ".";
+                return gpa.dupe(u8, base);
+            },
+            .linux => {
+                if (environ.get("XDG_DATA_HOME")) |dir| {
+                    if (dir.len > 0 and dir[0] == '/') {
+                        return gpa.dupe(u8, dir);
+                    }
+                }
+                if (environ.get("HOME")) |home| {
+                    return std.fs.path.join(gpa, &.{ home, ".local", "share" });
+                }
+                return gpa.dupe(u8, ".");
+            },
+            else => {
+                @panic("Unsupported OS, only Windows and Linux (X11) are supported.");
+            },
+        }
+        unreachable;
     }
 };
 
