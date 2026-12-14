@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 const rl = @import("raylib");
 const res = @import("resource.zig");
 const asset = @import("asset.zig");
@@ -10,11 +11,9 @@ const player = @import("player.zig");
 const item = @import("item.zig");
 const story = @import("story.zig");
 const save = @import("save.zig");
-const background_input = @import("background_input.zig");
 const motion = @import("motion.zig");
 const Vehicle = @import("vehicle.zig").Vehicle;
 const Scene = @import("scene.zig").Scene;
-const WORKRECT = extern struct { left: i32, top: i32, right: i32, bottom: i32 };
 extern "user32" fn SystemParametersInfoW(action: c_uint, param: c_uint, pv: ?*anyopaque, ini: c_uint) callconv(.winapi) c_int;
 
 // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow
@@ -24,12 +23,29 @@ const SPI_GETWORKAREA = 0x0030;
 var player_want_close: bool = false;
 var game_running: bool = true;
 
-fn getWorkArea() ?WORKRECT {
-    var wa: WORKRECT = undefined;
-    if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0) == 0) {
-        return null;
+// System
+const listener = switch (builtin.os.tag) {
+    .windows => @import("platform/windows_listener.zig"),
+    .linux => @import("platform/linux_listener.zig"),
+    else => @compileError("Unsupported OS, only Windows and Linux (X11) are supported."),
+};
+
+fn getWorkArea() ?rl.Rectangle {
+    switch (builtin.os.tag) {
+        .windows => {
+            const WORKRECT = extern struct { left: i32, top: i32, right: i32, bottom: i32 };
+            var wa: WORKRECT = undefined;
+
+            if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0) == 0) {
+                return null;
+            }
+            return .init(@floatFromInt(wa.left), @floatFromInt(wa.top), @floatFromInt(wa.right - wa.left), @floatFromInt(wa.bottom - wa.top));
+        },
+        .linux => {
+            return null;
+        },
+        else => @compileError("Unsupported OS, only Windows and Linux (X11) are supported."),
     }
-    return wa;
 }
 
 fn closeExitConfirmation() void {
@@ -41,6 +57,7 @@ fn closeApp() void {
 }
 
 pub fn main(init: std.process.Init) anyerror!void {
+
     // Initialize global resources ===================
     const gpa = init.gpa;
     const seed: usize = 69;
@@ -83,8 +100,8 @@ pub fn main(init: std.process.Init) anyerror!void {
     const monitor = rl.getCurrentMonitor();
     const monitor_pos = rl.getMonitorPosition(monitor);
     const screen_width = rl.getMonitorWidth(monitor);
-    const work_area = getWorkArea() orelse WORKRECT{ .left = 0, .top = 0, .right = 1920, .bottom = 1080 };
-    const screen_height = work_area.bottom - work_area.top;
+    const work_area = getWorkArea() orelse rl.Rectangle.init(0, 0, 1920, 1080);
+    const screen_height: i32 = @trunc(work_area.height);
 
     const screen_width_f: f32 = @floatFromInt(screen_width);
     const screen_height_f: f32 = @floatFromInt(screen_height);
@@ -593,7 +610,7 @@ pub fn main(init: std.process.Init) anyerror!void {
     };
     // End initialize UI drawing =======================
 
-    var input_listener = try background_input.Listener.init();
+    var input_listener = try listener.Listener.init();
 
     defer input_listener.deinit();
 
@@ -680,7 +697,7 @@ pub fn main(init: std.process.Init) anyerror!void {
         var world_tint: rl.Color = .white;
         should_dim_fuelbar = false;
         if (!rl.isWindowFocused()) {
-            const back_pos: rl.Vector2 = background_input.getMousePosBackground();
+            const back_pos: rl.Vector2 = listener.getMousePosBackground();
             if (back_pos.y > screen_height_f - 69 * scale) {
                 world_tint.a = 69;
                 should_dim_fuelbar = true;
