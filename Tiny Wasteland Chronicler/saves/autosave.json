@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "player_state": {
+    "happiness": 0.9963847994804382,
+    "nutrition": 0.9951797723770142,
+    "hydration": 0.9927695989608765,
+    "fuel": 0.9973335266113281,
+    "currency": 12,
+    "story_progress": 25.860979080200195,
+    "unlocked_stories": 0
+  },
+  "time_passed": 25.921720504760742
+}

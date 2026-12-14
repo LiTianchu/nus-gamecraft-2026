@@ -201,7 +201,7 @@ pub const Listener = struct {
     }
 };
 
-pub fn getMousePosBackground() rl.Vector2 {
+pub fn getMousePosBackground(_: *const Listener) rl.Vector2 {
     var pos: Win32Point = .{ .x = 0, .y = 0 };
     const success = GetCursorPos(&pos);
 

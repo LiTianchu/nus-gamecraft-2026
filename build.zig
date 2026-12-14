@@ -73,6 +73,9 @@ pub fn build(b: *std.Build) void {
 
     const ziglangSet = b.dependency("ziglangSet", .{});
     exe.root_module.addImport("ziglangSet", ziglangSet.module("ziglangSet"));
+    exe.root_module.linkSystemLibrary("X11", .{});
+    exe.root_module.linkSystemLibrary("Xi", .{});
+    exe.root_module.link_libc = true;
 
     // ZLS detects this step and enables compiler diagnostics on save.
     const exe_check = b.addExecutable(.{

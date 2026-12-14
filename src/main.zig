@@ -12,9 +12,12 @@ const item = @import("item.zig");
 const story = @import("story.zig");
 const save = @import("save.zig");
 const motion = @import("motion.zig");
+const win32 = @import("platform/win32.zig");
+const x11 = @import("platform/x11.zig");
 const Vehicle = @import("vehicle.zig").Vehicle;
 const Scene = @import("scene.zig").Scene;
-extern "user32" fn SystemParametersInfoW(action: c_uint, param: c_uint, pv: ?*anyopaque, ini: c_uint) callconv(.winapi) c_int;
+// Windows
+// Linux (X11)
 
 // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow
 const SPI_GETWORKAREA = 0x0030;
@@ -24,7 +27,7 @@ var player_want_close: bool = false;
 var game_running: bool = true;
 
 // System
-const listener = switch (builtin.os.tag) {
+const lstn = switch (builtin.os.tag) {
     .windows => @import("platform/windows_listener.zig"),
     .linux => @import("platform/linux_listener.zig"),
     else => @compileError("Unsupported OS, only Windows and Linux (X11) are supported."),
@@ -36,13 +39,23 @@ fn getWorkArea() ?rl.Rectangle {
             const WORKRECT = extern struct { left: i32, top: i32, right: i32, bottom: i32 };
             var wa: WORKRECT = undefined;
 
-            if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0) == 0) {
+            if (win32.SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0) == 0) {
                 return null;
             }
             return .init(@floatFromInt(wa.left), @floatFromInt(wa.top), @floatFromInt(wa.right - wa.left), @floatFromInt(wa.bottom - wa.top));
         },
         .linux => {
-            return null;
+            const x_display: *x11.Display = x11.glfwGetX11Display() orelse return null;
+
+            const work_area: [4]c_ulong = x11.getWorkArea(x_display) orelse .{ 0, 0, 1920, 1080 };
+            std.debug.print("X11 work area: ({}, {}, {}, {})", .{ work_area[0], work_area[1], work_area[2], work_area[3] });
+
+            return .init(
+                @floatFromInt(work_area[0]),
+                @floatFromInt(work_area[1]),
+                @floatFromInt(work_area[2]),
+                @floatFromInt(work_area[3]),
+            );
         },
         else => @compileError("Unsupported OS, only Windows and Linux (X11) are supported."),
     }
@@ -101,6 +114,7 @@ pub fn main(init: std.process.Init) anyerror!void {
     const monitor_pos = rl.getMonitorPosition(monitor);
     const screen_width = rl.getMonitorWidth(monitor);
     const work_area = getWorkArea() orelse rl.Rectangle.init(0, 0, 1920, 1080);
+    std.debug.print("Work Area Rectangle: ({}, {}, {}, {})\n", .{ work_area.x, work_area.y, work_area.width, work_area.height });
     const screen_height: i32 = @trunc(work_area.height);
 
     const screen_width_f: f32 = @floatFromInt(screen_width);
@@ -610,7 +624,7 @@ pub fn main(init: std.process.Init) anyerror!void {
     };
     // End initialize UI drawing =======================
 
-    var input_listener = try listener.Listener.init();
+    var input_listener: lstn.Listener = try lstn.Listener.init();
 
     defer input_listener.deinit();
 
@@ -697,7 +711,7 @@ pub fn main(init: std.process.Init) anyerror!void {
         var world_tint: rl.Color = .white;
         should_dim_fuelbar = false;
         if (!rl.isWindowFocused()) {
-            const back_pos: rl.Vector2 = listener.getMousePosBackground();
+            const back_pos: rl.Vector2 = lstn.getMousePosBackground(&input_listener);
             if (back_pos.y > screen_height_f - 69 * scale) {
                 world_tint.a = 69;
                 should_dim_fuelbar = true;
