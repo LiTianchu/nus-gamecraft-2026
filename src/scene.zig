@@ -1,11 +1,11 @@
 const std = @import("std");
 const rl = @import("raylib");
-const res = @import("resource.zig");
-const render = @import("renderer.zig");
-const asset = @import("asset.zig");
-const helper = @import("helper.zig");
-const item = @import("item.zig");
-const player = @import("player.zig");
+const res = @import("app_types");
+const render = @import("renderer");
+const asset = @import("asset");
+const helper = @import("helper");
+const item = @import("item");
+const player = @import("player");
 const motion = @import("motion.zig");
 
 const EntityType = enum {

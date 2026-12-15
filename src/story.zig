@@ -1,8 +1,8 @@
 const std = @import("std");
-const asset = @import("asset.zig");
+const asset = @import("asset");
 const rl = @import("raylib");
-const player = @import("player.zig");
-const res = @import("resource.zig");
+const player = @import("player");
+const res = @import("app_types");
 
 pub const StoryEvent = struct {
     const Self = @This();

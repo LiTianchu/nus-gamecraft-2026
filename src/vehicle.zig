@@ -1,10 +1,10 @@
 const std = @import("std");
-const render = @import("renderer.zig");
+const render = @import("renderer");
 const rl = @import("raylib");
-const asset = @import("asset.zig");
-const helper = @import("helper.zig");
-const player = @import("player.zig");
-const anim = @import("animation.zig");
+const asset = @import("asset");
+const helper = @import("helper");
+const player = @import("player");
+const anim = @import("animation");
 pub const Vehicle = struct {
     const Self = @This();
     move_speed: f32,

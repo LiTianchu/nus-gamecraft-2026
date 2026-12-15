@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
-const res = @import("resource.zig");
-const asset = @import("asset.zig");
+const res = @import("app_types");
+const asset = @import("asset");
 const GeneralError = error{
     NotFound,
     OutOfRange,

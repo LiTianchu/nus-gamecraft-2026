@@ -1,6 +1,6 @@
 const std = @import("std");
 const builtin = @import("builtin");
-const player = @import("player.zig");
+const player = @import("player");
 
 const data_folder_name: [:0]const u8 = "Tiny Wasteland Chronicler";
 pub const autosave_interval: f32 = 30;

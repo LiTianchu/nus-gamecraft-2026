@@ -1,16 +1,20 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const rl = @import("raylib");
-const res = @import("resource.zig");
-const asset = @import("asset.zig");
-const render = @import("renderer.zig");
-const anim = @import("animation.zig");
-const ui = @import("ui.zig");
-const helper = @import("helper.zig");
-const player = @import("player.zig");
-const item = @import("item.zig");
-const story = @import("story.zig");
+const res = @import("app_types");
+const asset = @import("asset");
+const render = @import("renderer");
+const anim = @import("animation");
+const ui = @import("ui");
+const helper = @import("helper");
+const player = @import("player");
+const item = @import("item");
+const story = @import("story");
 const save = @import("save.zig");
+const pstat = @import("panel/player_status.zig");
+const panel = @import("panel/panel_common.zig");
+const story_panel = @import("panel/story_panel.zig");
+const confirm_box = @import("panel/confirm_box.zig");
 const motion = @import("motion.zig");
 const win32 = @import("platform/win32.zig");
 const x11 = @import("platform/x11.zig");
@@ -719,7 +723,7 @@ pub fn main(init: std.process.Init) anyerror!void {
         }
 
         fuel_bar_alpha = if (rl.isWindowFocused()) 1.0 else @max(0, ui.computeUiAlpha(fuel_bar_fade_config, time_passed - prev_input_time));
-        fuel_bar_fill_color = ui.computeFuelBarColor(&panel_state, vehicle.fuel.*);
+        fuel_bar_fill_color = pstat.computeFuelBarColor(&panel_state, vehicle.fuel.*);
 
         // Collect draw jobs and
         draw_jobs.clearRetainingCapacity();
@@ -784,15 +788,15 @@ pub fn main(init: std.process.Init) anyerror!void {
             character_frame.width * scale,
             character_frame.height * scale,
         ));
-        try ui.drawGamePanel(&panel_state, &player_state);
-        try ui.drawPlayerBars(&panel_state, &player_state, .init(
+        try panel.drawGamePanel(&panel_state, &player_state);
+        try pstat.drawPlayerBars(&panel_state, &player_state, .init(
             player_char.position.x * scale,
             (player_char.position.y - player_char_draw_job.rect.?.height) * scale,
         ));
-        ui.drawStoryPanel(&panel_state, &player_state);
+        story_panel.drawStoryPanel(&panel_state, &player_state);
         try ui.drawHoverText(&panel_state);
         if (player_want_close) {
-            ui.drawConfirmPanel(&panel_state, "Save & Exit?", closeApp, closeExitConfirmation);
+            confirm_box.drawConfirmPanel(&panel_state, "Save & Exit?", closeApp, closeExitConfirmation);
         }
         // End actual draw ==================
     }
