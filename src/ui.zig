@@ -16,13 +16,12 @@ pub fn px2Rem(size: f32, root_font_size: f32) f32 {
     return size / root_font_size;
 }
 
-pub fn computeBarColor(progress: f32, full_hsv: rl.Vector3) rl.Color {
-    const hsv_red: rl.Vector3 = .{ .x = 5, .y = 0.5, .z = 0.95 };
+pub fn computeBarColor(progress: f32, empty_hsv: rl.Vector3, full_hsv: rl.Vector3) rl.Color {
     const t_val = std.math.clamp(progress, 0.0, 1.0);
     const lerped_hsv: rl.Vector3 = .{
-        .x = rl.math.lerp(hsv_red.x, full_hsv.x, t_val),
-        .y = rl.math.lerp(hsv_red.y, full_hsv.y, t_val),
-        .z = rl.math.lerp(hsv_red.z, full_hsv.z, t_val),
+        .x = rl.math.lerp(empty_hsv.x, full_hsv.x, t_val),
+        .y = rl.math.lerp(empty_hsv.y, full_hsv.y, t_val),
+        .z = rl.math.lerp(empty_hsv.z, full_hsv.z, t_val),
     };
 
     const rgb = rl.colorFromHSV(lerped_hsv.x, lerped_hsv.y, lerped_hsv.z);
@@ -30,7 +29,7 @@ pub fn computeBarColor(progress: f32, full_hsv: rl.Vector3) rl.Color {
 }
 
 pub fn computeUiAlpha(
-    config: UiFadeConfig,
+    config: Theme.FadeConfig,
     sec_passed_since_show: f32,
 ) f32 {
     const t_val = sec_passed_since_show;
@@ -39,24 +38,147 @@ pub fn computeUiAlpha(
     return fade_in * fade_out;
 }
 
-pub const UiFadeConfig = struct {
-    const Self = @This();
-    fade_in_start_sec: f32,
-    fade_in_end_sec: f32,
-    fade_out_start_sec: f32,
-    fade_out_end_sec: f32,
-    pub fn init(in_start_sec: f32, in_end_sec: f32, out_start_sec: f32, out_end_sec: f32) Self {
-        return .{
-            .fade_in_start_sec = in_start_sec,
-            .fade_in_end_sec = in_end_sec,
-            .fade_out_start_sec = out_start_sec,
-            .fade_out_end_sec = out_end_sec,
-        };
+pub const Theme = struct {
+    root_font_size: f32,
+    body_font_path: [:0]const u8,
+    body_font_size_rem: f32,
+    body_font_spacing_rem: f32,
+    script_font_path: [:0]const u8,
+    script_font_spacing_rem: f32,
+    script_font_size_rem: f32,
+    script_title_font_path: [:0]const u8,
+    script_title_font_size_rem: f32,
+    script_title_font_spacing_rem: f32,
+    body_font_color: rl.Color,
+    script_font_color: rl.Color,
+    accent_font_color: rl.Color,
+    danger_font_color: rl.Color,
+    info_font_color: rl.Color,
+    disabled_font_color: rl.Color,
+    paper_color: rl.Color,
+    panel_bg_color: rl.Color,
+    top_bar_color: rl.Color,
+    panel_border_color: rl.Color,
+    top_bar_border_color: rl.Color,
+    fuel_bar_size_rem: rl.Vector2,
+    fuel_bar_fade_config: FadeConfig,
+    fuel_bar_max_alpha: f32,
+    fuel_bar_fill_color: rl.Color,
+    hover_color: rl.Color,
+    selected_color: rl.Color,
+    preview_damage_color: rl.Color,
+    preview_recover_color: rl.Color,
+    story_progress_bg_color: rl.Color,
+    image_tint: rl.Color,
+    button_text_color: rl.Color,
+    bar_empty_hsv: rl.Vector3,
+    fuel_full_hsv: rl.Vector3,
+    happiness_full_hsv: rl.Vector3,
+    nutrition_full_hsv: rl.Vector3,
+    hydration_full_hsv: rl.Vector3,
+
+    pub const Definition = struct {
+        root_font_size: f32,
+        body_font_path: [:0]const u8,
+        body_font_size_rem: f32,
+        body_font_spacing_rem: f32,
+        script_font_path: [:0]const u8,
+        script_font_spacing_rem: f32,
+        script_font_size_rem: f32,
+        script_title_font_path: [:0]const u8,
+        script_title_font_size_rem: f32,
+        script_title_font_spacing_rem: f32,
+        body_font_color: [4]u8,
+        script_font_color: [4]u8,
+        accent_font_color: [4]u8,
+        danger_font_color: [4]u8,
+        info_font_color: [4]u8,
+        disabled_font_color: [4]u8,
+        paper_color: [4]u8,
+        panel_bg_color: [4]u8,
+        top_bar_color: [4]u8,
+        panel_border_color: [4]u8,
+        top_bar_border_color: [4]u8,
+        fuel_bar_size_rem: [2]f32,
+        fuel_bar_fade_config: FadeConfig,
+        fuel_bar_max_alpha: f32,
+        fuel_bar_fill_color: [4]u8,
+        hover_color: [4]u8,
+        selected_color: [4]u8,
+        preview_damage_color: [4]u8,
+        preview_recover_color: [4]u8,
+        story_progress_bg_color: [4]u8,
+        image_tint: [4]u8,
+        button_text_color: [4]u8,
+        bar_empty_hsv: [3]f32,
+        fuel_full_hsv: [3]f32,
+        happiness_full_hsv: [3]f32,
+        nutrition_full_hsv: [3]f32,
+        hydration_full_hsv: [3]f32,
+    };
+
+    pub const FadeConfig = struct {
+        const Self = @This();
+        fade_in_start_sec: f32,
+        fade_in_end_sec: f32,
+        fade_out_start_sec: f32,
+        fade_out_end_sec: f32,
+        pub fn init(in_start_sec: f32, in_end_sec: f32, out_start_sec: f32, out_end_sec: f32) Self {
+            return .{
+                .fade_in_start_sec = in_start_sec,
+                .fade_in_end_sec = in_end_sec,
+                .fade_out_start_sec = out_start_sec,
+                .fade_out_end_sec = out_end_sec,
+            };
+        }
+    };
+
+    pub const Fonts = struct {
+        body_font: rl.Font,
+        script_font: rl.Font,
+        script_title_font: rl.Font,
+        body_font_size: f32,
+        body_font_spacing: f32,
+        script_font_size: f32,
+        script_font_spacing: f32,
+        script_title_font_size: f32,
+        script_title_font_spacing: f32,
+
+        pub fn deinit(self: *const Fonts) void {
+            rl.unloadFont(self.body_font);
+            rl.unloadFont(self.script_font);
+            rl.unloadFont(self.script_title_font);
+        }
+    };
+
+    // Paths are copied into the caller's configuration arena before releasing JSON.
+    pub fn fromJson(gpa: std.mem.Allocator, source: []const u8) !Theme {
+        const parsed = try std.json.parseFromSlice(Definition, gpa, source, .{});
+        defer parsed.deinit();
+        const definition = parsed.value;
+        if (!std.math.isFinite(definition.root_font_size) or definition.root_font_size <= 0)
+            return error.InvalidThemeFontSize;
+        var result: Theme = undefined;
+        inline for (@typeInfo(Theme).@"struct".field_names, @typeInfo(Theme).@"struct".field_types) |name, Field| {
+            const value = @field(definition, name);
+            @field(result, name) = if (Field == rl.Color)
+                rl.Color.init(value[0], value[1], value[2], value[3])
+            else if (Field == rl.Vector2)
+                rl.Vector2.init(value[0], value[1])
+            else if (Field == rl.Vector3)
+                rl.Vector3.init(value[0], value[1], value[2])
+            else if (Field == [:0]const u8)
+                try gpa.dupeSentinel(u8, value, 0)
+            else
+                value;
+        }
+        return result;
     }
 };
 
 pub const PanelState = struct {
     const Self = @This();
+    theme: *const Theme,
     root_font_size: *f32,
     screen_width: *const i32,
     screen_height: *const i32,
@@ -67,15 +189,10 @@ pub const PanelState = struct {
     body_font_spacing: *const f32,
     script_font: *const rl.Font,
     script_title_font: *const rl.Font,
+    script_title_font_size: *const f32,
+    script_title_font_spacing: *const f32,
     script_font_size: *const f32,
     script_font_spacing: *const f32,
-    body_font_color: *const rl.Color,
-    script_font_color: *const rl.Color,
-    accent_font_color: *const rl.Color,
-    danger_font_color: *const rl.Color,
-    info_font_color: *const rl.Color,
-    disabled_font_color: *const rl.Color,
-    paper_color: *const rl.Color,
     time_passed: *f32,
     happiness: *f32,
     nutrition: *f32,
@@ -85,7 +202,7 @@ pub const PanelState = struct {
     fuel_bar_alpha: *f32,
     fuel_bar_fill_color: *rl.Color,
     fuel_bar_size: *const rl.Vector2,
-    fuel_bar_fade_config: *const UiFadeConfig,
+    fuel_bar_fade_config: *const Theme.FadeConfig,
     inventory_items: *const std.ArrayList(item.InventoryItem),
     story_events: *const std.ArrayList(story.StoryEvent),
     selected_story: ?usize = null,
@@ -147,7 +264,7 @@ pub fn drawHoverText(state: *const PanelState) !void {
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            state.body_font_color.*,
+            state.theme.body_font_color,
         );
         return;
     }
@@ -160,7 +277,7 @@ pub fn drawHoverText(state: *const PanelState) !void {
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
-        state.body_font_color.*,
+        state.theme.body_font_color,
     );
 }
 
@@ -217,13 +334,13 @@ pub fn setGuiGlobalTheme(state: *const PanelState) void {
     rgui.setFont(state.body_font.*);
     rgui.setStyle(.default, .text_size, @trunc(state.body_font_size.*));
     rgui.setStyle(.default, .text_spacing, @trunc(state.body_font_spacing.*));
-    rgui.setStyle(.button, .text_color_normal, rl.colorToInt(.black));
-    rgui.setStyle(.button, .text_color_pressed, rl.colorToInt(.black));
-    rgui.setStyle(.button, .text_color_focused, rl.colorToInt(.black));
+    rgui.setStyle(.button, .text_color_normal, rl.colorToInt(state.theme.button_text_color));
+    rgui.setStyle(.button, .text_color_pressed, rl.colorToInt(state.theme.button_text_color));
+    rgui.setStyle(.button, .text_color_focused, rl.colorToInt(state.theme.button_text_color));
     rgui.setStyle(.default, .border_width, @round(rem2Px(0.1, state.root_font_size.*)));
     rgui.setStyle(.slider, .slider_padding, @round(rem2Px(0.1, state.root_font_size.*)));
-    rgui.setStyle(.default, .border_color_normal, rl.colorToInt(.ray_white));
-    rgui.setStyle(.default, .border_color_disabled, rl.colorToInt(.ray_white));
+    rgui.setStyle(.default, .border_color_normal, rl.colorToInt(state.theme.panel_border_color));
+    rgui.setStyle(.default, .border_color_disabled, rl.colorToInt(state.theme.panel_border_color));
 }
 
 pub fn drawRectLinesSides(rect: rl.Rectangle, thickness: f32, color: rl.Color, top: bool, bottom: bool, left: bool, right: bool) void {

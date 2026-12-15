@@ -16,7 +16,7 @@ pub fn drawConfirmPanel(state: *const ui.PanelState, text: [:0]const u8, comptim
     const button_y: f32 = panel_rect.y + panel_rect.height - ui.rem2Px(4.8, root_font_size);
     const panel_mid_x: f32 = panel_rect.x + panel_rect.width / 2;
 
-    rl.drawRectangleRounded(panel_rect, 0.2, 6, .black);
+    rl.drawRectangleRounded(panel_rect, 0.2, 6, state.theme.panel_bg_color);
 
     ui.drawTextPivoted(
         state.body_font.*,
@@ -26,7 +26,7 @@ pub fn drawConfirmPanel(state: *const ui.PanelState, text: [:0]const u8, comptim
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
-        state.body_font_color.*,
+        state.theme.body_font_color,
     );
 
     const no_btn_rect: rl.Rectangle = .init(

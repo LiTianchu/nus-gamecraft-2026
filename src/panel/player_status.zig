@@ -7,7 +7,7 @@ const shop = @import("shop.zig");
 const panel = @import("panel_common.zig");
 
 pub fn computeFuelBarColor(state: *const ui.PanelState, fuel: f32) rl.Color {
-    var col = ui.computeBarColor(fuel, .{ .x = 100, .y = 0.5, .z = 0.95 });
+    var col = ui.computeBarColor(fuel, state.theme.bar_empty_hsv, state.theme.fuel_full_hsv);
     if (state.should_dim_fuelbar.*) {
         col.a = 69;
     }
@@ -21,7 +21,7 @@ pub fn drawProductivityLabel(
     const productivity: f32 = player_state.productivity();
     const side_padding = ui.rem2Px(1.0, panel_state.root_font_size.*);
 
-    rl.drawRectangleRounded(rect, 0.5, 6, .black);
+    rl.drawRectangleRounded(rect, 0.5, 6, panel_state.theme.panel_bg_color);
     panel_state.hoverRegion("productivity_label", rect);
     ui.drawTextPivoted(
         panel_state.body_font.*,
@@ -31,7 +31,7 @@ pub fn drawProductivityLabel(
         0,
         panel_state.body_font_size.*,
         panel_state.body_font_spacing.*,
-        panel_state.body_font_color.*,
+        panel_state.theme.body_font_color,
     );
 
     var productivity_buf: [64]u8 = undefined;
@@ -45,7 +45,7 @@ pub fn drawProductivityLabel(
         0,
         panel_state.body_font_size.*,
         panel_state.body_font_spacing.*,
-        panel_state.info_font_color.*,
+        panel_state.theme.info_font_color,
     );
 }
 
@@ -70,9 +70,9 @@ pub fn drawPlayerBars(
     const row_height = @max(font_size, bar_size.y);
     const preview = if (shop.hoveredShopItem(panel_state)) |selected| shop.previewItemEffects(selected, player_state.*) else player_state.*;
     const bars = [_]struct { name: [:0]const u8, progress: f32, preview: f32, full_hsv: rl.Vector3 }{
-        .{ .name = "Happiness:", .progress = player_state.happiness, .preview = preview.happiness, .full_hsv = .{ .x = 100, .y = 0.5, .z = 0.95 } },
-        .{ .name = "Nutrition:", .progress = player_state.nutrition, .preview = preview.nutrition, .full_hsv = .{ .x = 40, .y = 0.5, .z = 0.95 } },
-        .{ .name = "Hydration:", .progress = player_state.hydration, .preview = preview.hydration, .full_hsv = .{ .x = 210, .y = 0.5, .z = 0.95 } },
+        .{ .name = "Happiness:", .progress = player_state.happiness, .preview = preview.happiness, .full_hsv = panel_state.theme.happiness_full_hsv },
+        .{ .name = "Nutrition:", .progress = player_state.nutrition, .preview = preview.nutrition, .full_hsv = panel_state.theme.nutrition_full_hsv },
+        .{ .name = "Hydration:", .progress = player_state.hydration, .preview = preview.hydration, .full_hsv = panel_state.theme.hydration_full_hsv },
     };
     var label_width: f32 = 0;
     for (bars) |bar| {
@@ -91,7 +91,7 @@ pub fn drawPlayerBars(
     const prod_label_height = ui.rem2Px(3.5, root_font_size);
     const prod_label_rect: rl.Rectangle = .init(panel_rect.x, panel_rect.y - prod_label_offset_y, panel_rect.width, prod_label_height);
     try drawProductivityLabel(panel_state, player_state, prod_label_rect);
-    rl.drawRectangleRounded(panel_rect, 0.2, 6, .black);
+    rl.drawRectangleRounded(panel_rect, 0.2, 6, panel_state.theme.panel_bg_color);
     panel_state.hoverRegion("status_bars", panel_rect);
 
     const bubble_tail_width = ui.rem2Px(0.7, root_font_size);
@@ -104,12 +104,12 @@ pub fn drawPlayerBars(
         .init(panel_mid_x - bubble_tail_width / 2, panel_base_y),
         .init(panel_mid_x, panel_base_y + bubble_tail_length),
         .init(panel_mid_x + bubble_tail_width / 2, panel_base_y),
-        .black,
+        panel_state.theme.panel_bg_color,
     );
 
     for (bars, 0..) |bar, i| {
         const row_y = panel_rect.y + padding + @as(f32, @floatFromInt(i)) * (row_height + bar_spacing);
-        rl.drawTextEx(font, bar.name, .init(panel_rect.x + padding, row_y), font_size, font_spacing, .ray_white);
+        rl.drawTextEx(font, bar.name, .init(panel_rect.x + padding, row_y), font_size, font_spacing, panel_state.theme.body_font_color);
         panel.drawStyledBarPreview(
             panel_state,
             bar.progress,
@@ -120,7 +120,7 @@ pub fn drawPlayerBars(
                 bar_size.y,
             ),
             1.0,
-            ui.computeBarColor(bar.progress, bar.full_hsv),
+            ui.computeBarColor(bar.progress, panel_state.theme.bar_empty_hsv, bar.full_hsv),
             bar.preview,
         );
     }

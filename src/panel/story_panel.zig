@@ -78,8 +78,8 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
         }
 
         const selected = state.selected_story == index;
-        rl.drawRectangleRec(rect, if (selected) .blue else if (hovered) .sky_blue else .black);
-        ui.drawRectLinesSides(rect, ui.rem2Px(0.1, root_font_size), .ray_white, false, true, true, false);
+        rl.drawRectangleRec(rect, if (selected) state.theme.selected_color else if (hovered) state.theme.hover_color else state.theme.panel_bg_color);
+        ui.drawRectLinesSides(rect, ui.rem2Px(0.1, root_font_size), state.theme.panel_border_color, false, true, true, false);
 
         const name_width = rl.measureTextEx(state.body_font.*, event.name, font_size, spacing).x;
         // auto rescale fontsize to fit
@@ -92,7 +92,7 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
             0,
             font_size * fit,
             spacing * fit,
-            state.body_font_color.*,
+            state.theme.body_font_color,
         );
     }
     if (player_state.getCurrentStoryEventProgress(state.story_events)) |next_story_progress| {
@@ -129,7 +129,7 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
             0,
             font_size,
             spacing,
-            state.body_font_color.*,
+            state.theme.body_font_color,
         );
         state.hoverRegion("story_unlocked_label", .init(story_count_label_pos.x - ts.x, story_count_label_pos.y, ts.x, ts.y));
     } else {
@@ -150,7 +150,7 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
             0,
             font_size,
             spacing,
-            state.body_font_color.*,
+            state.theme.body_font_color,
         );
 
         state.hoverRegion("story_unlocked_label", .init(story_count_label_pos.x - ts.x, story_count_label_pos.y, ts.x, ts.y));
@@ -174,8 +174,8 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
     );
     const padding = font_size;
     const text_width = box.width - padding * 2;
-    const title_size = font_size * 1.25;
-    rl.drawRectangleRounded(box, 0.05, 16, state.paper_color.*);
+    const title_size = state.script_title_font_size.*;
+    rl.drawRectangleRounded(box, 0.05, 16, state.theme.paper_color);
 
     const title_height = drawWrappedStoryText(
         state.script_title_font.*,
@@ -233,7 +233,7 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
     }
     const dash_size: i32 = @ceil(ui.rem2Px(0.3, root_font_size));
     const dash_spacing: i32 = @ceil(ui.rem2Px(0.1, root_font_size));
-    rl.drawLineDashed(.init(body.x, text_y), .init(body.x + body.width, text_y), dash_size, dash_spacing, state.script_font_color.*);
+    rl.drawLineDashed(.init(body.x, text_y), .init(body.x + body.width, text_y), dash_size, dash_spacing, state.theme.script_font_color);
     // draw image
 
     const illus_src: rl.Rectangle = .init(0, 0, @min(illus_width, text_width), illus_height);
@@ -244,10 +244,10 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
         illus_dst,
         .zero(),
         0,
-        .white,
+        state.theme.image_tint,
     );
     const illus_bottom_y = text_y + padding / 2 + illus_height;
-    rl.drawLineDashed(.init(body.x, illus_bottom_y), .init(body.x + body.width, illus_bottom_y), dash_size, dash_spacing, state.script_font_color.*);
+    rl.drawLineDashed(.init(body.x, illus_bottom_y), .init(body.x + body.width, illus_bottom_y), dash_size, dash_spacing, state.theme.script_font_color);
     rl.endScissorMode();
 
     ui.drawTextPivoted(
@@ -258,7 +258,7 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
         0,
         state.script_font_size.*,
         state.script_font_spacing.*,
-        state.script_font_color.*,
+        state.theme.script_font_color,
     );
 }
 
@@ -267,8 +267,8 @@ fn drawNextStoryUnlockProgressBar(
     next_story_progress: *const story.StoryEventProgress,
     rect: rl.Rectangle,
 ) void {
-    rl.drawRectangleRec(rect, .dark_gray);
-    ui.drawRectLinesSides(rect, ui.rem2Px(0.1, panel_state.root_font_size.*), panel_state.info_font_color.*, false, true, true, false);
+    rl.drawRectangleRec(rect, panel_state.theme.story_progress_bg_color);
+    ui.drawRectLinesSides(rect, ui.rem2Px(0.1, panel_state.root_font_size.*), panel_state.theme.info_font_color, false, true, true, false);
 
     const progress_thickness = ui.rem2Px(0.5, panel_state.root_font_size.*);
 
@@ -288,10 +288,10 @@ fn drawNextStoryUnlockProgressBar(
         0,
         panel_state.body_font_size.*,
         panel_state.body_font_spacing.*,
-        panel_state.disabled_font_color.*,
+        panel_state.theme.disabled_font_color,
     );
 
-    rl.drawRectangleRec(progress_rect, panel_state.accent_font_color.*);
+    rl.drawRectangleRec(progress_rect, panel_state.theme.accent_font_color);
 }
 
 fn drawWrappedStoryText(
@@ -319,8 +319,8 @@ fn drawWrappedStoryText(
             const view = std.unicode.Utf8View.init(word) catch continue;
             var measure = view.iterator();
             var word_width: f32 = 0;
-            while (measure.nextCodepointSlice()) |bytes| word_width += storyGlyphWidth(state, bytes, font_size);
-            const space_width = storyGlyphWidth(state, " ", font_size);
+            while (measure.nextCodepointSlice()) |bytes| word_width += storyGlyphWidth(state, font, bytes, font_size);
+            const space_width = storyGlyphWidth(state, font, " ", font_size);
             // check if the whole word fits in current line, if not, move it to next line
             if (x > 0) {
                 if (x + space_width + word_width > width) {
@@ -330,7 +330,7 @@ fn drawWrappedStoryText(
             }
             var codepoints = view.iterator();
             while (codepoints.nextCodepointSlice()) |bytes| {
-                const advance = storyGlyphWidth(state, bytes, font_size);
+                const advance = storyGlyphWidth(state, font, bytes, font_size);
                 // check if the current glyph fits current line, if not, move it to next line
                 // only matter when the word is longer than the total width of the textbox
                 if (x > 0 and x + advance > width) {
@@ -343,7 +343,7 @@ fn drawWrappedStoryText(
                         std.unicode.utf8Decode(bytes) catch unreachable,
                         .init(origin.x + x, origin.y + y),
                         font_size,
-                        state.script_font_color.*,
+                        state.theme.script_font_color,
                     );
                 }
                 x += advance;
@@ -353,10 +353,10 @@ fn drawWrappedStoryText(
     return y + line_height;
 }
 
-fn storyGlyphWidth(state: *const ui.PanelState, bytes: []const u8, font_size: f32) f32 {
+fn storyGlyphWidth(state: *const ui.PanelState, font: rl.Font, bytes: []const u8, font_size: f32) f32 {
     var buffer: [5]u8 = undefined;
     @memcpy(buffer[0..bytes.len], bytes);
     buffer[bytes.len] = 0;
-    return rl.measureTextEx(state.script_font.*, buffer[0..bytes.len :0], font_size, 0).x +
-        state.script_font_spacing.*;
+    return rl.measureTextEx(font, buffer[0..bytes.len :0], font_size, 0).x +
+        (if (font.texture.id == state.script_title_font.texture.id) state.script_title_font_spacing.* else state.script_font_spacing.*);
 }

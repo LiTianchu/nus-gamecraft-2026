@@ -58,7 +58,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
     state.hoverRegion("shop", .init(shop_panel_offset.x, shop_panel_offset.y, cells_x * cell_size, cells_y * cell_size));
 
     const grid_rect: rl.Rectangle = .init(shop_panel_offset.x, shop_panel_offset.y, cell_size * cells_x, cell_size * cells_y);
-    rl.drawRectangleRec(grid_rect, .black);
+    rl.drawRectangleRec(grid_rect, state.theme.panel_bg_color);
     _ = rgui.grid(
         grid_rect,
         "",
@@ -81,10 +81,10 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             @floatFromInt(@mod(selected_cell_index, cells_x)),
             @floatFromInt(@divTrunc(selected_cell_index, cells_x)),
         );
-        var hover_color: rl.Color = .sky_blue;
+        var hover_color: rl.Color = state.theme.hover_color;
 
         if (rl.isMouseButtonReleased(.left)) {
-            hover_color = .blue;
+            hover_color = state.theme.selected_color;
             if (isItemHovered(selected_cell_index, state)) {
                 const selected: *const item.InventoryItem = try getSelectedItem(selected_cell_index, state);
                 if (player.purchaseShopItem(selected, player_state)) {
@@ -133,7 +133,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             new_size.x,
             new_size.y,
         );
-        rl.drawTexturePro(texture_res.texture, src_rect, dst_rect, .init(new_size.x / 2, new_size.y / 2), 0, .white);
+        rl.drawTexturePro(texture_res.texture, src_rect, dst_rect, .init(new_size.x / 2, new_size.y / 2), 0, state.theme.image_tint);
     }
 
     if (isItemHovered(selected_cell_index, state)) {
@@ -176,7 +176,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
 
         const dynamic_box_width = longest_text_width + info_box_side_padding * 2;
         const dynamic_info_box_rect: rl.Rectangle = .init(info_box_rect.x, info_box_rect.y, dynamic_box_width, info_box_rect.height);
-        rl.drawRectangleRec(dynamic_info_box_rect, .black);
+        rl.drawRectangleRec(dynamic_info_box_rect, state.theme.panel_bg_color);
         state.hoverRegion("shop", dynamic_info_box_rect);
 
         const aligned_x = cell_size * cells_x + shop_panel_offset.x + info_box_side_padding;
@@ -191,7 +191,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            state.accent_font_color.*,
+            state.theme.accent_font_color,
         );
 
         ui.drawTextPivoted(
@@ -205,7 +205,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            state.body_font_color.*,
+            state.theme.body_font_color,
         );
 
         ui.drawTextPivoted(
@@ -219,7 +219,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            state.info_font_color.*,
+            state.theme.info_font_color,
         );
 
         ui.drawTextPivoted(
@@ -233,11 +233,11 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            if (player.canAffordShopItem(selected_item, player_state)) state.body_font_color.* else state.danger_font_color.*,
+            if (player.canAffordShopItem(selected_item, player_state)) state.theme.body_font_color else state.theme.danger_font_color,
         );
-        ui.drawRectLinesSides(dynamic_info_box_rect, ui.rem2Px(0.1, state.root_font_size.*), .ray_white, false, true, false, true);
+        ui.drawRectLinesSides(dynamic_info_box_rect, ui.rem2Px(0.1, state.root_font_size.*), state.theme.panel_border_color, false, true, false, true);
     }
-    ui.drawRectLinesSides(grid_rect, ui.rem2Px(0.1, state.root_font_size.*), .ray_white, false, true, false, true);
+    ui.drawRectLinesSides(grid_rect, ui.rem2Px(0.1, state.root_font_size.*), state.theme.panel_border_color, false, true, false, true);
 }
 
 pub fn isItemHovered(selected_cell_index: isize, state: *const ui.PanelState) bool {

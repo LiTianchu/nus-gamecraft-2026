@@ -34,8 +34,8 @@ pub fn drawTopBarBg(state: *const ui.PanelState) !void {
     const height = ui.rem2Px(2.5, state.root_font_size.*);
     const border = ui.rem2Px(0.2, state.root_font_size.*);
     const width: f32 = @floatFromInt(state.screen_width.*);
-    rl.drawRectangleRec(.init(0, 0, width, height), .black);
-    rl.drawRectangleRec(.init(0, height, width, border), .ray_white);
+    rl.drawRectangleRec(.init(0, 0, width, height), state.theme.top_bar_color);
+    rl.drawRectangleRec(.init(0, height, width, border), state.theme.top_bar_border_color);
 }
 
 pub fn drawStyledBar(state: *const ui.PanelState, progress: f32, rect: rl.Rectangle, alpha: f32, fill_color: rl.Color) void {
@@ -74,7 +74,7 @@ pub fn drawStyledBarPreview(state: *const ui.PanelState, progress: f32, rect: rl
         rect.y + border + padding,
         @abs(target - current) * inner_width,
         @max(0, rect.height - 2 * (border + padding)),
-    ), rl.fade(if (target < current) .red else .blue, alpha));
+    ), rl.fade(if (target < current) state.theme.preview_damage_color else state.theme.preview_recover_color, alpha));
 }
 
 pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
@@ -108,7 +108,7 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
-        state.body_font_color.*,
+        state.theme.body_font_color,
     );
     const currency_size = rl.measureTextEx(state.body_font.*, currency_text, state.body_font_size.*, state.body_font_spacing.*);
     state.hoverRegion("currency_label", .init(side_padding, vertical_padding, currency_size.x, currency_size.y));
@@ -125,7 +125,7 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
-            state.danger_font_color.*,
+            state.theme.danger_font_color,
         );
     }
 
@@ -137,7 +137,7 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
-        state.body_font_color.*,
+        state.theme.body_font_color,
     );
 
     ui.drawTextPivoted(
@@ -148,6 +148,6 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
-        state.body_font_color.*,
+        state.theme.body_font_color,
     );
 }

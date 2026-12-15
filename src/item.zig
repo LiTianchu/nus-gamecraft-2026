@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
-const asset = @import("root").asset;
-const player = @import("root").player;
-const res = @import("root").app_types;
+const asset = @import("asset.zig");
+const player = @import("player.zig");
+const res = @import("app_types.zig");
 
 pub const CollectibleItemId = usize;
 pub const InventoryItemId = usize;
