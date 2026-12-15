@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
-const res = @import("app_types");
-const asset = @import("asset");
-const helper = @import("helper");
+const res = @import("root").app_types;
+const asset = @import("root").asset;
+const helper = @import("root").helper;
 
 pub const ImageRenderer = struct {
     const Self = @This();

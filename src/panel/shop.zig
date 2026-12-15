@@ -1,13 +1,13 @@
 const std = @import("std");
 const rl = @import("raylib");
 const rgui = @import("raygui");
-const helper = @import("helper");
-const item = @import("item");
-const asset = @import("asset");
-const player = @import("player");
-const story = @import("story");
-const ui = @import("ui");
-const t = @import("app_types");
+const helper = @import("root").helper;
+const item = @import("root").item;
+const asset = @import("root").asset;
+const player = @import("root").player;
+const story = @import("root").story;
+const ui = @import("root").ui;
+const t = @import("root").app_types;
 
 const shop_cells_x: usize = 3;
 const shop_cells_y: usize = 5;

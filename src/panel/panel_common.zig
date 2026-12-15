@@ -1,10 +1,10 @@
 const std = @import("std");
-const player = @import("player");
-const ui = @import("ui");
+const player = @import("root").player;
+const ui = @import("root").ui;
 const rl = @import("raylib");
 const rgui = @import("raygui");
 const shop = @import("shop.zig");
-const t = @import("app_types");
+const t = @import("root").app_types;
 
 pub fn drawGamePanel(state: *ui.PanelState, player_state: *player.PlayerState) !void {
     if (rl.isWindowFocused()) {

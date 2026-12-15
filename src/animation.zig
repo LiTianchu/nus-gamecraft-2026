@@ -1,8 +1,8 @@
 const std = @import("std");
-const render = @import("renderer");
-const asset = @import("asset");
+const render = @import("root").renderer;
+const asset = @import("root").asset;
 const rl = @import("raylib");
-const helper = @import("helper");
+const helper = @import("root").helper;
 
 pub const SpriteFrameCoord = struct {
     x: usize,

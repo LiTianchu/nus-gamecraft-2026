@@ -1,10 +1,10 @@
 const std = @import("std");
-const anim = @import("animation");
-const render = @import("renderer");
+const anim = @import("root").animation;
+const render = @import("root").renderer;
 const rl = @import("raylib");
-const asset = @import("asset");
-const item = @import("item");
-const story = @import("story");
+const asset = @import("root").asset;
+const item = @import("root").item;
+const story = @import("root").story;
 
 pub const Character = struct {
     const Self = @This();

@@ -1,6 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
-const player = @import("player");
+// Zig's test runner replaces the root, so tests use the app's exports directly.
+const player = if (builtin.is_test) @import("main.zig").player else @import("root").player;
 
 const data_folder_name: [:0]const u8 = "Tiny Wasteland Chronicler";
 pub const autosave_interval: f32 = 30;

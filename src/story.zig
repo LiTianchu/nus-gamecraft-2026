@@ -1,8 +1,8 @@
 const std = @import("std");
-const asset = @import("asset");
+const asset = @import("root").asset;
 const rl = @import("raylib");
-const player = @import("player");
-const res = @import("app_types");
+const player = @import("root").player;
+const res = @import("root").app_types;
 
 pub const StoryEvent = struct {
     const Self = @This();

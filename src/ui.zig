@@ -1,12 +1,12 @@
 const std = @import("std");
 const rl = @import("raylib");
 const rgui = @import("raygui");
-const helper = @import("helper");
-const item = @import("item");
-const asset = @import("asset");
-const player = @import("player");
-const story = @import("story");
-const t = @import("app_types");
+const helper = @import("root").helper;
+const item = @import("root").item;
+const asset = @import("root").asset;
+const player = @import("root").player;
+const story = @import("root").story;
+const t = @import("root").app_types;
 
 pub fn rem2Px(rem: f32, root_font_size: f32) f32 {
     return rem * root_font_size;

@@ -21,68 +21,6 @@ pub fn build(b: *std.Build) void {
     // target and optimize options) will be listed when running `zig build --help`
     // in this directory.
 
-    // Here we define an executable. An executable needs to have a root module
-    // which needs to expose a `main` function. While we could add a main function
-    // to the module defined above, it's sometimes preferable to split business
-    // logic and the CLI into two separate modules.
-    //
-    // If your goal is to create a Zig library for others to use, consider if
-    // it might benefit from also exposing a CLI tool. A parser library for a
-    // data serialization format could also bundle a CLI syntax checker, for example.
-    //
-    // If instead your goal is to create an executable, consider if users might
-    // be interested in also being able to embed the core functionality of your
-    // program in their own executable in order to avoid the overhead involved in
-    // subprocessing your CLI tool.
-    //
-    // If neither case applies to you, feel free to delete the declaration you
-    // don't need and to put everything under a single module.
-    const ui = b.createModule(.{
-        .root_source_file = b.path("src/ui.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const types = b.createModule(.{
-        .root_source_file = b.path("src/app_types.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const asset = b.createModule(.{
-        .root_source_file = b.path("src/asset.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const player = b.createModule(.{
-        .root_source_file = b.path("src/player.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const helper = b.createModule(.{
-        .root_source_file = b.path("src/helper.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const animation = b.createModule(.{
-        .root_source_file = b.path("src/animation.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const renderer = b.createModule(.{
-        .root_source_file = b.path("src/renderer.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const item = b.createModule(.{
-        .root_source_file = b.path("src/item.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const story = b.createModule(.{
-        .root_source_file = b.path("src/story.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-
     const exe = b.addExecutable(.{
         .name = "Tiny Wasteland Chronicler",
         .root_module = b.createModule(.{
@@ -96,17 +34,6 @@ pub fn build(b: *std.Build) void {
             // definition if desireable (e.g. firmware for embedded devices).
             .target = target,
             .optimize = optimize,
-            .imports = &.{
-                .{ .name = "ui", .module = ui },
-                .{ .name = "app_types", .module = types },
-                .{ .name = "asset", .module = asset },
-                .{ .name = "player", .module = player },
-                .{ .name = "helper", .module = helper },
-                .{ .name = "animation", .module = animation },
-                .{ .name = "renderer", .module = renderer },
-                .{ .name = "item", .module = item },
-                .{ .name = "story", .module = story },
-            },
         }),
     });
 
@@ -123,43 +50,6 @@ pub fn build(b: *std.Build) void {
     const raylib = raylib_dep.module("raylib"); // main raylib module
     const raygui = raylib_dep.module("raygui"); // raygui module
     const raylib_artifact = raylib_dep.artifact("raylib"); // raylib C library
-
-    // Shared files have a single module owner; dependencies use named imports.
-    ui.addImport("raylib", raylib);
-    ui.addImport("raygui", raygui);
-    ui.addImport("helper", helper);
-    ui.addImport("item", item);
-    ui.addImport("asset", asset);
-    ui.addImport("player", player);
-    ui.addImport("story", story);
-    ui.addImport("app_types", types);
-    asset.addImport("raylib", raylib);
-    asset.addImport("app_types", types);
-    player.addImport("raylib", raylib);
-    player.addImport("animation", animation);
-    player.addImport("renderer", renderer);
-    player.addImport("asset", asset);
-    player.addImport("item", item);
-    player.addImport("story", story);
-    helper.addImport("raylib", raylib);
-    helper.addImport("app_types", types);
-    helper.addImport("asset", asset);
-    animation.addImport("raylib", raylib);
-    animation.addImport("renderer", renderer);
-    animation.addImport("asset", asset);
-    animation.addImport("helper", helper);
-    renderer.addImport("raylib", raylib);
-    renderer.addImport("app_types", types);
-    renderer.addImport("asset", asset);
-    renderer.addImport("helper", helper);
-    item.addImport("raylib", raylib);
-    item.addImport("asset", asset);
-    item.addImport("player", player);
-    item.addImport("app_types", types);
-    story.addImport("raylib", raylib);
-    story.addImport("asset", asset);
-    story.addImport("player", player);
-    story.addImport("app_types", types);
 
     exe.root_module.linkLibrary(raylib_artifact);
     exe.root_module.addImport("raylib", raylib);

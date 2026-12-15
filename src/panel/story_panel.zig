@@ -1,10 +1,10 @@
 const std = @import("std");
-const ui = @import("ui");
-const player = @import("player");
+const ui = @import("root").ui;
+const player = @import("root").player;
 const rl = @import("raylib");
-const story = @import("story");
-const t = @import("app_types");
-const asset = @import("asset");
+const story = @import("root").story;
+const t = @import("root").app_types;
+const asset = @import("root").asset;
 pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerState) void {
     if (!rl.isWindowFocused()) {
         return;

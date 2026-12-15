@@ -1,8 +1,8 @@
 const std = @import("std");
-const ui = @import("ui");
+const ui = @import("root").ui;
 const rl = @import("raylib");
-const player = @import("player");
-const t = @import("app_types");
+const player = @import("root").player;
+const t = @import("root").app_types;
 const shop = @import("shop.zig");
 const panel = @import("panel_common.zig");
 

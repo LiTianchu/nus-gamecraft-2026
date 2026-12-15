@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const res = @import("app_types");
+const res = @import("root").app_types;
 
 pub const Pivot = enum {
     top_left,

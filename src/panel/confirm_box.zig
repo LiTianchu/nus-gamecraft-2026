@@ -1,5 +1,5 @@
-const ui = @import("ui");
-const t = @import("app_types");
+const ui = @import("root").ui;
+const t = @import("root").app_types;
 const rl = @import("raylib");
 const rgui = @import("raygui");
 
