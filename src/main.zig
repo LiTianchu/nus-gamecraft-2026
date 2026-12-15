@@ -20,11 +20,6 @@ const win32 = @import("platform/win32.zig");
 const x11 = @import("platform/x11.zig");
 const Vehicle = @import("vehicle.zig").Vehicle;
 const Scene = @import("scene.zig").Scene;
-// Windows
-// Linux (X11)
-
-// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow
-const SPI_GETWORKAREA = 0x0030;
 
 // App close control
 var player_want_close: bool = false;
@@ -40,6 +35,8 @@ const lstn = switch (builtin.os.tag) {
 fn getWorkArea() ?rl.Rectangle {
     switch (builtin.os.tag) {
         .windows => {
+            // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow
+            const SPI_GETWORKAREA = 0x0030;
             const WORKRECT = extern struct { left: i32, top: i32, right: i32, bottom: i32 };
             var wa: WORKRECT = undefined;
 

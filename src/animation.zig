@@ -176,6 +176,11 @@ pub const AnimationClipConfig = struct {
         }
 
         const total_frames: usize = try self.totalFrames(cells_per_row);
+
+        if (total_frames == 0) {
+            return 0;
+        }
+
         if (clip_progress_sec >= total_time) {
             return total_frames - 1; // return the last frame
         }
@@ -207,13 +212,13 @@ pub const AnimationClipConfig = struct {
 
         if ((self.end_cell_x + 1) == cells_per_row) {
             if (x * y == 0) {
-                @panic("Check ur animation clip setting bruh.");
+                return 0;
             }
 
             return x * y;
         } else {
             if (cells_per_row * y - (cells_per_row - (self.end_cell_x + 1)) == 0) {
-                @panic("Check ur animation clip setting bruh.");
+                return 0;
             }
             return cells_per_row * y - (cells_per_row - (self.end_cell_x + 1));
         }
