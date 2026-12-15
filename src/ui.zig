@@ -8,6 +8,14 @@ const player = @import("player");
 const story = @import("story");
 const t = @import("app_types");
 
+pub fn rem2Px(rem: f32, root_font_size: f32) f32 {
+    return rem * root_font_size;
+}
+
+pub fn px2Rem(size: f32, root_font_size: f32) f32 {
+    return size / root_font_size;
+}
+
 pub fn computeBarColor(progress: f32, full_hsv: rl.Vector3) rl.Color {
     const hsv_red: rl.Vector3 = .{ .x = 5, .y = 0.5, .z = 0.95 };
     const t_val = std.math.clamp(progress, 0.0, 1.0);
@@ -49,6 +57,7 @@ pub const UiFadeConfig = struct {
 
 pub const PanelState = struct {
     const Self = @This();
+    root_font_size: *f32,
     screen_width: *const i32,
     screen_height: *const i32,
     mouse_pos: *rl.Vector2,
@@ -109,8 +118,11 @@ pub fn drawHoverText(state: *const PanelState) !void {
         return;
     }
 
+    const side_padding = rem2Px(1.0, state.root_font_size.*);
+    const bottom_padding = rem2Px(0.5, state.root_font_size.*);
+    const position: rl.Vector2 = .init(side_padding, @as(f32, @floatFromInt(state.screen_height.*)) - bottom_padding);
     if (state.hover_text) |text| {
-        const max_width = @max(1, @as(f32, @floatFromInt(state.halfScreenWidth())) - 40);
+        const max_width = @max(rem2Px(0.1, state.root_font_size.*), @as(f32, @floatFromInt(state.halfScreenWidth())) - side_padding * 2);
         var buffer: [1024]u8 = undefined;
         var length: usize = 0;
         var line_start: usize = 0;
@@ -131,7 +143,7 @@ pub fn drawHoverText(state: *const PanelState) !void {
             state.body_font.*,
             wrapped_text,
             t.Direction.bottom_left,
-            helper.vector2FromInts(20, state.screen_height.* - 10),
+            position,
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
@@ -144,7 +156,7 @@ pub fn drawHoverText(state: *const PanelState) !void {
         state.body_font.*,
         "Unfocus this APP to hide the Panels!",
         t.Direction.bottom_left,
-        helper.vector2FromInts(20, state.screen_height.* - 10),
+        position,
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
@@ -208,7 +220,8 @@ pub fn setGuiGlobalTheme(state: *const PanelState) void {
     rgui.setStyle(.button, .text_color_normal, rl.colorToInt(.black));
     rgui.setStyle(.button, .text_color_pressed, rl.colorToInt(.black));
     rgui.setStyle(.button, .text_color_focused, rl.colorToInt(.black));
-    rgui.setStyle(.default, .border_width, 2);
+    rgui.setStyle(.default, .border_width, @round(rem2Px(0.1, state.root_font_size.*)));
+    rgui.setStyle(.slider, .slider_padding, @round(rem2Px(0.1, state.root_font_size.*)));
     rgui.setStyle(.default, .border_color_normal, rl.colorToInt(.ray_white));
     rgui.setStyle(.default, .border_color_disabled, rl.colorToInt(.ray_white));
 }

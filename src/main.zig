@@ -539,7 +539,11 @@ pub fn main(init: std.process.Init) anyerror!void {
     // End initialize game world drawing =======================
 
     // Initialize UI Drawing ==========================
-    const fuel_bar_size: rl.Vector2 = .init(360, 25);
+    var root_font_size: f32 = 21;
+    const fuel_bar_size: rl.Vector2 = .init(
+        ui.rem2Px(17.0, root_font_size),
+        ui.rem2Px(1.2, root_font_size),
+    );
     const fuel_bar_fade_config: ui.UiFadeConfig = .{
         .fade_in_start_sec = 0.0,
         .fade_in_end_sec = 0.0,
@@ -549,13 +553,13 @@ pub fn main(init: std.process.Init) anyerror!void {
     var fuel_bar_alpha: f32 = 1.0;
     var fuel_bar_fill_color: rl.Color = .white;
 
-    const script_font_size: f32 = 9.3 * scale;
-    const script_font_spacing: f32 = 0.4 * scale;
+    const script_font_size = ui.rem2Px(1.5, root_font_size);
+    const script_font_spacing = ui.rem2Px(0.1, root_font_size);
     const script_font = try rl.loadFontEx("assets/fonts/fuzzy_bubbles/FuzzyBubbles-Regular.ttf", @trunc(script_font_size), null);
     const script_title_font = try rl.loadFontEx("assets/fonts/fuzzy_bubbles/FuzzyBubbles-Bold.ttf", @trunc(script_font_size * 1.25), null);
 
-    const body_font_size: f32 = 10 * scale;
-    const body_font_spacing: f32 = 0.4 * scale;
+    const body_font_size = ui.rem2Px(1.5, root_font_size);
+    const body_font_spacing = ui.rem2Px(0.1, root_font_size);
     const body_font = try rl.loadFontEx(
         "assets/fonts/tilt_neon/TiltNeon-Regular-VariableFont_XROT,YROT.ttf",
         @trunc(body_font_size),
@@ -589,6 +593,7 @@ pub fn main(init: std.process.Init) anyerror!void {
     try hover_texts.put("player_character", "Hey! that's yourself!");
 
     var panel_state: ui.PanelState = .{
+        .root_font_size = &root_font_size,
         .screen_width = &screen_width,
         .screen_height = &screen_height,
         .mouse_pos = &mouse_pos,

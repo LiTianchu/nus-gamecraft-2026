@@ -5,7 +5,6 @@ const rl = @import("raylib");
 const rgui = @import("raygui");
 const shop = @import("shop.zig");
 const t = @import("app_types");
-const helper = @import("helper");
 
 pub fn drawGamePanel(state: *ui.PanelState, player_state: *player.PlayerState) !void {
     if (rl.isWindowFocused()) {
@@ -13,7 +12,7 @@ pub fn drawGamePanel(state: *ui.PanelState, player_state: *player.PlayerState) !
     }
     const fuel_rect: rl.Rectangle = .init(
         @as(f32, @floatFromInt(state.screen_width.*)) / 2 - state.fuel_bar_size.*.x / 2,
-        @as(f32, @floatFromInt(state.screen_height.*)) - 15 - state.fuel_bar_size.*.y,
+        @as(f32, @floatFromInt(state.screen_height.*)) - ui.rem2Px(0.7, state.root_font_size.*) - state.fuel_bar_size.*.y,
         state.fuel_bar_size.*.x,
         state.fuel_bar_size.*.y,
     );
@@ -32,8 +31,11 @@ pub fn drawGamePanel(state: *ui.PanelState, player_state: *player.PlayerState) !
 }
 
 pub fn drawTopBarBg(state: *const ui.PanelState) !void {
-    rl.drawRectangle(0, 0, state.screen_width.*, 50, .black);
-    rl.drawRectangle(0, 50, state.screen_width.*, 5, .ray_white);
+    const height = ui.rem2Px(2.5, state.root_font_size.*);
+    const border = ui.rem2Px(0.2, state.root_font_size.*);
+    const width: f32 = @floatFromInt(state.screen_width.*);
+    rl.drawRectangleRec(.init(0, 0, width, height), .black);
+    rl.drawRectangleRec(.init(0, height, width, border), .ray_white);
 }
 
 pub fn drawStyledBar(state: *const ui.PanelState, progress: f32, rect: rl.Rectangle, alpha: f32, fill_color: rl.Color) void {
@@ -76,6 +78,10 @@ pub fn drawStyledBarPreview(state: *const ui.PanelState, progress: f32, rect: rl
 }
 
 pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
+    const side_padding = ui.rem2Px(1.0, state.root_font_size.*);
+    const vertical_padding = ui.rem2Px(0.5, state.root_font_size.*);
+    const screen_width: f32 = @floatFromInt(state.screen_width.*);
+    const screen_height: f32 = @floatFromInt(state.screen_height.*);
     var currency_text_buf: [64]u8 = undefined;
     const currency: usize = state.currency.*;
     const currency_text = try std.mem.printSentinel(
@@ -98,14 +104,14 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         state.body_font.*,
         currency_text,
         t.Direction.top_left,
-        .init(20, 10),
+        .init(side_padding, vertical_padding),
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
         state.body_font_color.*,
     );
     const currency_size = rl.measureTextEx(state.body_font.*, currency_text, state.body_font_size.*, state.body_font_spacing.*);
-    state.hoverRegion("currency_label", .init(20, 10, currency_size.x, currency_size.y));
+    state.hoverRegion("currency_label", .init(side_padding, vertical_padding, currency_size.x, currency_size.y));
 
     if (shop.hoveredShopItem(state)) |selected| {
         var cost_text_buf: [64]u8 = undefined;
@@ -115,7 +121,7 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
             state.body_font.*,
             cost_text,
             t.Direction.top_left,
-            .init(20 + currency_width + 10, 10),
+            .init(side_padding + currency_width + ui.rem2Px(0.5, state.root_font_size.*), vertical_padding),
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
@@ -127,7 +133,7 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         state.body_font.*,
         "Time Passed: ",
         t.Direction.bottom_right,
-        helper.vector2FromInts(state.screen_width.* - 170, state.screen_height.* - 10),
+        .init(screen_width - ui.rem2Px(8.1, state.root_font_size.*), screen_height - vertical_padding),
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
@@ -138,12 +144,10 @@ pub fn drawStandaloneLabels(state: *ui.PanelState) !void {
         state.body_font.*,
         time_text,
         t.Direction.bottom_right,
-        helper.vector2FromInts(state.screen_width.* - 20, state.screen_height.* - 10),
+        .init(screen_width - side_padding, screen_height - vertical_padding),
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,
         state.body_font_color.*,
     );
-
-    // rl.drawFPS(@divTrunc(state.screen_width.*, 2) - 30, 32);
 }

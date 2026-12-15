@@ -19,7 +19,7 @@ pub fn drawProductivityLabel(
     rect: rl.Rectangle,
 ) !void {
     const productivity: f32 = player_state.productivity();
-    const side_padding: f32 = 20;
+    const side_padding = ui.rem2Px(1.0, panel_state.root_font_size.*);
 
     rl.drawRectangleRounded(rect, 0.5, 6, .black);
     panel_state.hoverRegion("productivity_label", rect);
@@ -58,11 +58,12 @@ pub fn drawPlayerBars(
         return;
     }
 
-    const bar_size: rl.Vector2 = .init(150, 18);
-    const bar_spacing: f32 = 10;
-    const head_offset: f32 = 30;
-    const padding: f32 = 25;
-    const label_spacing: f32 = 20;
+    const root_font_size = panel_state.root_font_size.*;
+    const bar_size: rl.Vector2 = .init(ui.rem2Px(7.0, root_font_size), ui.rem2Px(0.9, root_font_size));
+    const bar_spacing = ui.rem2Px(0.5, root_font_size);
+    const head_offset = ui.rem2Px(1.5, root_font_size);
+    const padding = ui.rem2Px(1.2, root_font_size);
+    const label_spacing = ui.rem2Px(1.0, root_font_size);
     const font = panel_state.body_font.*;
     const font_size: f32 = panel_state.body_font_size.*;
     const font_spacing: f32 = panel_state.body_font_spacing.*;
@@ -86,15 +87,15 @@ pub fn drawPlayerBars(
         panel_height,
     );
 
-    const prod_label_offset_y = 85;
-    const prod_label_height = 70;
+    const prod_label_offset_y = ui.rem2Px(4.0, root_font_size);
+    const prod_label_height = ui.rem2Px(3.5, root_font_size);
     const prod_label_rect: rl.Rectangle = .init(panel_rect.x, panel_rect.y - prod_label_offset_y, panel_rect.width, prod_label_height);
     try drawProductivityLabel(panel_state, player_state, prod_label_rect);
     rl.drawRectangleRounded(panel_rect, 0.2, 6, .black);
     panel_state.hoverRegion("status_bars", panel_rect);
 
-    const bubble_tail_width: f32 = 14;
-    const bubble_tail_length: f32 = 23;
+    const bubble_tail_width = ui.rem2Px(0.7, root_font_size);
+    const bubble_tail_length = ui.rem2Px(1.1, root_font_size);
     const panel_base_y = panel_rect.height + panel_rect.y;
     const panel_mid_x = panel_rect.width / 2 + panel_rect.x;
 

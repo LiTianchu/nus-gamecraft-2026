@@ -7,12 +7,13 @@ pub fn drawConfirmPanel(state: *const ui.PanelState, text: [:0]const u8, comptim
     if (!rl.isWindowFocused()) {
         return;
     }
-    const panel_size: rl.Vector2 = .init(500, 300);
-    const button_size: rl.Vector2 = .init(150, 50);
-    const button_gap_x: f32 = 70;
+    const root_font_size = state.root_font_size.*;
+    const panel_size: rl.Vector2 = .init(ui.rem2Px(24.0, root_font_size), ui.rem2Px(14.0, root_font_size));
+    const button_size: rl.Vector2 = .init(ui.rem2Px(7.0, root_font_size), ui.rem2Px(2.4, root_font_size));
+    const button_gap_x = ui.rem2Px(3.5, root_font_size);
     const screen_center: rl.Vector2 = state.screenCenter();
     const panel_rect: rl.Rectangle = .init(screen_center.x - panel_size.x / 2, screen_center.y - panel_size.y / 2, panel_size.x, panel_size.y);
-    const button_y: f32 = panel_rect.y + panel_rect.height - 100;
+    const button_y: f32 = panel_rect.y + panel_rect.height - ui.rem2Px(4.8, root_font_size);
     const panel_mid_x: f32 = panel_rect.x + panel_rect.width / 2;
 
     rl.drawRectangleRounded(panel_rect, 0.2, 6, .black);
@@ -21,7 +22,7 @@ pub fn drawConfirmPanel(state: *const ui.PanelState, text: [:0]const u8, comptim
         state.body_font.*,
         text,
         t.Direction.top,
-        .init(panel_mid_x, panel_rect.y + 50),
+        .init(panel_mid_x, panel_rect.y + ui.rem2Px(2.4, root_font_size)),
         0,
         state.body_font_size.*,
         state.body_font_spacing.*,

@@ -11,8 +11,8 @@ const t = @import("app_types");
 
 const shop_cells_x: usize = 3;
 const shop_cells_y: usize = 5;
-const shop_cell_size: f32 = 100;
-const shop_panel_offset: rl.Vector2 = .init(0, 55);
+const shop_cell_size_rem: f32 = 4.8;
+const shop_panel_offset_y_rem: f32 = 2.6;
 
 pub fn previewItemEffects(selected: *const item.InventoryItem, current: player.PlayerState) player.PlayerState {
     var preview = current;
@@ -22,7 +22,10 @@ pub fn previewItemEffects(selected: *const item.InventoryItem, current: player.P
     return preview;
 }
 
-fn hoveredShopCell(mouse_pos: rl.Vector2) ?usize {
+fn hoveredShopCell(state: *const ui.PanelState) ?usize {
+    const mouse_pos = state.mouse_pos.*;
+    const shop_cell_size = ui.rem2Px(shop_cell_size_rem, state.root_font_size.*);
+    const shop_panel_offset: rl.Vector2 = .init(0, ui.rem2Px(shop_panel_offset_y_rem, state.root_font_size.*));
     const x = mouse_pos.x - shop_panel_offset.x;
     const y = mouse_pos.y - shop_panel_offset.y;
     if (x < 0 or y < 0 or x >= shop_cells_x * shop_cell_size or y >= shop_cells_y * shop_cell_size) {
@@ -38,7 +41,7 @@ pub fn hoveredShopItem(state: *const ui.PanelState) ?*const item.InventoryItem {
     if (state.selected_story != null) {
         return null;
     }
-    const index = hoveredShopCell(state.mouse_pos.*) orelse return null;
+    const index = hoveredShopCell(state) orelse return null;
     if (index >= state.inventory_items.items.len) {
         return null;
     }
@@ -49,19 +52,13 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
     var hover_cell: rl.Vector2 = .init(0, 0);
     const cells_x = shop_cells_x;
     const cells_y = shop_cells_y;
-    const cell_padding: f32 = 10;
-    const cell_size = shop_cell_size;
+    const cell_padding = ui.rem2Px(0.5, state.root_font_size.*);
+    const cell_size = ui.rem2Px(shop_cell_size_rem, state.root_font_size.*);
+    const shop_panel_offset: rl.Vector2 = .init(0, ui.rem2Px(shop_panel_offset_y_rem, state.root_font_size.*));
     state.hoverRegion("shop", .init(shop_panel_offset.x, shop_panel_offset.y, cells_x * cell_size, cells_y * cell_size));
 
-    rl.drawRectangle(
-        @trunc(shop_panel_offset.x),
-        @trunc(shop_panel_offset.y),
-        @trunc(cells_x * cell_size),
-        @trunc(cells_y * cell_size),
-        .black,
-    );
-
     const grid_rect: rl.Rectangle = .init(shop_panel_offset.x, shop_panel_offset.y, cell_size * cells_x, cell_size * cells_y);
+    rl.drawRectangleRec(grid_rect, .black);
     _ = rgui.grid(
         grid_rect,
         "",
@@ -73,11 +70,11 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
     const info_box_rect: rl.Rectangle = .init(
         cells_x * cell_size + shop_panel_offset.x,
         shop_panel_offset.y,
-        700,
-        420,
+        ui.rem2Px(33.0, state.root_font_size.*),
+        ui.rem2Px(20.0, state.root_font_size.*),
     );
 
-    const selected_cell_index: isize = if (state.selected_story == null) (if (hoveredShopCell(state.mouse_pos.*)) |index| @intCast(index) else -1) else -1;
+    const selected_cell_index: isize = if (state.selected_story == null) (if (hoveredShopCell(state)) |index| @intCast(index) else -1) else -1;
 
     if (selected_cell_index >= 0) {
         hover_cell = .init(
@@ -98,13 +95,12 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             }
         }
 
-        rl.drawRectangle(
-            @trunc(hover_cell.x * cell_size + shop_panel_offset.x),
-            @trunc(hover_cell.y * cell_size + shop_panel_offset.y),
+        rl.drawRectangleRec(.init(
+            hover_cell.x * cell_size + shop_panel_offset.x,
+            hover_cell.y * cell_size + shop_panel_offset.y,
             cell_size,
             cell_size,
-            hover_color,
-        );
+        ), hover_color);
     }
 
     // inventory icons
@@ -176,17 +172,11 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
 
         const texts = [_][:0]const u8{ item_name_text, item_desc_text, item_cost_text, item_effect_desc_text };
         const longest_text_width: f32 = ui.computeLongestTextWidth(state.body_font.*, &texts, state.body_font_size.*, state.body_font_spacing.*);
-        const info_box_side_padding = 20;
+        const info_box_side_padding = ui.rem2Px(1.0, state.root_font_size.*);
 
         const dynamic_box_width = longest_text_width + info_box_side_padding * 2;
-        rl.drawRectangle(
-            @trunc(info_box_rect.x),
-            @trunc(info_box_rect.y),
-            @trunc(dynamic_box_width),
-            @trunc(info_box_rect.height),
-            .black,
-        );
         const dynamic_info_box_rect: rl.Rectangle = .init(info_box_rect.x, info_box_rect.y, dynamic_box_width, info_box_rect.height);
+        rl.drawRectangleRec(dynamic_info_box_rect, .black);
         state.hoverRegion("shop", dynamic_info_box_rect);
 
         const aligned_x = cell_size * cells_x + shop_panel_offset.x + info_box_side_padding;
@@ -196,7 +186,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             t.Direction.top_left,
             .init(
                 aligned_x,
-                shop_panel_offset.y + 10,
+                shop_panel_offset.y + cell_padding,
             ),
             0,
             state.body_font_size.*,
@@ -210,7 +200,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             t.Direction.top_left,
             .init(
                 aligned_x,
-                shop_panel_offset.y + 10 + 50,
+                shop_panel_offset.y + cell_padding + ui.rem2Px(2.4, state.root_font_size.*),
             ),
             0,
             state.body_font_size.*,
@@ -224,7 +214,7 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             t.Direction.top_left,
             .init(
                 aligned_x,
-                shop_panel_offset.y + 10 + 170,
+                shop_panel_offset.y + cell_padding + ui.rem2Px(8.1, state.root_font_size.*),
             ),
             0,
             state.body_font_size.*,
@@ -238,16 +228,16 @@ pub fn drawShopInventory(state: *ui.PanelState, player_state: *player.PlayerStat
             t.Direction.top_left,
             .init(
                 aligned_x,
-                shop_panel_offset.y + 10 + 300,
+                shop_panel_offset.y + cell_padding + ui.rem2Px(14.0, state.root_font_size.*),
             ),
             0,
             state.body_font_size.*,
             state.body_font_spacing.*,
             if (player.canAffordShopItem(selected_item, player_state)) state.body_font_color.* else state.danger_font_color.*,
         );
-        ui.drawRectLinesSides(dynamic_info_box_rect, 2, .ray_white, false, true, false, true);
+        ui.drawRectLinesSides(dynamic_info_box_rect, ui.rem2Px(0.1, state.root_font_size.*), .ray_white, false, true, false, true);
     }
-    ui.drawRectLinesSides(grid_rect, 2, .ray_white, false, true, false, true);
+    ui.drawRectLinesSides(grid_rect, ui.rem2Px(0.1, state.root_font_size.*), .ray_white, false, true, false, true);
 }
 
 pub fn isItemHovered(selected_cell_index: isize, state: *const ui.PanelState) bool {

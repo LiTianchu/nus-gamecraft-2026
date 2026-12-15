@@ -18,18 +18,20 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
     const screen_height: f32 = @floatFromInt(state.screen_height.*);
     const font_size = state.body_font_size.*;
     const spacing = state.body_font_spacing.*;
-    const button_width = @min(500, screen_width * 0.23);
+    const root_font_size = state.root_font_size.*;
+    const min_size = ui.rem2Px(0.1, root_font_size);
+    const button_width = @min(ui.rem2Px(24.0, root_font_size), screen_width * 0.23);
     const button_height = font_size * 2;
-    const gap: f32 = 8;
+    const gap = ui.rem2Px(0.4, root_font_size);
     const list_x = screen_width - button_width;
-    const header_y: f32 = 55;
-    const story_count_label_pos: rl.Vector2 = .init(@as(f32, @floatFromInt(state.screen_width.*)) - 20, 10);
+    const header_y = ui.rem2Px(2.6, root_font_size);
+    const story_count_label_pos: rl.Vector2 = .init(screen_width - ui.rem2Px(1.0, root_font_size), ui.rem2Px(0.5, root_font_size));
 
     const list_rect: rl.Rectangle = .init(
         list_x,
         header_y,
         button_width,
-        @max(1, screen_height - header_y - font_size * 3 - 70),
+        @max(min_size, screen_height - header_y - font_size * 3 - ui.rem2Px(3.5, root_font_size)),
     );
 
     const content_height = @as(f32, @floatFromInt(player_state.unlocked_stories)) * (button_height + gap);
@@ -77,11 +79,11 @@ pub fn drawStoryPanel(state: *ui.PanelState, player_state: *const player.PlayerS
 
         const selected = state.selected_story == index;
         rl.drawRectangleRec(rect, if (selected) .blue else if (hovered) .sky_blue else .black);
-        ui.drawRectLinesSides(rect, 2, .ray_white, false, true, true, false);
+        ui.drawRectLinesSides(rect, ui.rem2Px(0.1, root_font_size), .ray_white, false, true, true, false);
 
         const name_width = rl.measureTextEx(state.body_font.*, event.name, font_size, spacing).x;
         // auto rescale fontsize to fit
-        const fit = @min(1, (button_width - 20) / @max(1, name_width));
+        const fit = @min(1, (button_width - ui.rem2Px(1.0, root_font_size)) / @max(min_size, name_width));
         ui.drawTextPivoted(
             state.body_font.*,
             event.name,
@@ -163,9 +165,10 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
     const screen_width: f32 = @floatFromInt(state.screen_width.*);
     const screen_height: f32 = @floatFromInt(state.screen_height.*);
     const font_size = state.body_font_size.*;
+    const root_font_size = state.root_font_size.*;
     const box: rl.Rectangle = .init(
         screen_width * 0.3,
-        75,
+        ui.rem2Px(3.5, root_font_size),
         screen_width * 0.4,
         screen_height * 0.6,
     );
@@ -188,7 +191,7 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
         box.x + padding,
         box.y + padding + title_height + padding / 2,
         text_width,
-        @max(1, box.height - padding * 3.5 - title_height),
+        @max(ui.rem2Px(0.1, root_font_size), box.height - padding * 3.5 - title_height),
     );
     var text_height: f32 = 0;
     for (event.paragraphs.items) |paragraph| {
@@ -228,7 +231,9 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
             true,
         ) + padding / 2;
     }
-    rl.drawLineDashed(.init(body.x, text_y), .init(body.x + body.width, text_y), 6, 3, state.script_font_color.*);
+    const dash_size: i32 = @ceil(ui.rem2Px(0.3, root_font_size));
+    const dash_spacing: i32 = @ceil(ui.rem2Px(0.1, root_font_size));
+    rl.drawLineDashed(.init(body.x, text_y), .init(body.x + body.width, text_y), dash_size, dash_spacing, state.script_font_color.*);
     // draw image
 
     const illus_src: rl.Rectangle = .init(0, 0, @min(illus_width, text_width), illus_height);
@@ -242,7 +247,7 @@ fn drawEventPagePanel(state: *ui.PanelState, event: *const story.StoryEvent, whe
         .white,
     );
     const illus_bottom_y = text_y + padding / 2 + illus_height;
-    rl.drawLineDashed(.init(body.x, illus_bottom_y), .init(body.x + body.width, illus_bottom_y), 6, 3, state.script_font_color.*);
+    rl.drawLineDashed(.init(body.x, illus_bottom_y), .init(body.x + body.width, illus_bottom_y), dash_size, dash_spacing, state.script_font_color.*);
     rl.endScissorMode();
 
     ui.drawTextPivoted(
@@ -263,9 +268,9 @@ fn drawNextStoryUnlockProgressBar(
     rect: rl.Rectangle,
 ) void {
     rl.drawRectangleRec(rect, .dark_gray);
-    ui.drawRectLinesSides(rect, 2, panel_state.info_font_color.*, false, true, true, false);
+    ui.drawRectLinesSides(rect, ui.rem2Px(0.1, panel_state.root_font_size.*), panel_state.info_font_color.*, false, true, true, false);
 
-    const progress_thickness = 10;
+    const progress_thickness = ui.rem2Px(0.5, panel_state.root_font_size.*);
 
     // std.debug.print("Progress ratio: {}\n", .{next_story_progress.progressRatio()});
     const progress_rect: rl.Rectangle = .init(
@@ -274,7 +279,7 @@ fn drawNextStoryUnlockProgressBar(
         rect.width * next_story_progress.progressRatio(),
         progress_thickness,
     );
-    const text_left_padding: f32 = 20;
+    const text_left_padding = ui.rem2Px(1.0, panel_state.root_font_size.*);
     ui.drawTextPivoted(
         panel_state.body_font.*,
         "??????",
