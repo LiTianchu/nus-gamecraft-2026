@@ -539,7 +539,7 @@ pub fn main(init: std.process.Init) anyerror!void {
     // End initialize game world drawing =======================
 
     // Initialize UI Drawing ==========================
-    var root_font_size: f32 = 21;
+    var root_font_size: f32 = 24;
     const fuel_bar_size: rl.Vector2 = .init(
         ui.rem2Px(17.0, root_font_size),
         ui.rem2Px(1.2, root_font_size),
